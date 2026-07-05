@@ -1,0 +1,25 @@
+# Core
+requests>=2.31.0
+python-dotenv>=1.0.0
+
+# Email parsing & NLP heuristics
+email-validator>=2.1.0
+
+# Image / EXIF / steganography
+Pillow>=10.0.0
+exifread>=3.0.0
+numpy>=1.26.0
+
+# Static executable (PE) analysis
+pefile>=2023.2.7
+
+# DOM sandboxing (headless browser)
+playwright>=1.40.0
+
+# Testing
+pytest>=7.4.0
+
+# REST API + dashboard (Phase 2)
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9

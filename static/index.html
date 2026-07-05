@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Threat Intel Console</title>
+<style>
+  :root {
+    --bg: #0a0e13;
+    --panel: #11161d;
+    --panel-raised: #161d26;
+    --border: #232c37;
+    --text: #d7e0e8;
+    --text-muted: #6b7785;
+    --clean: #3ddc84;
+    --medium: #f0a93e;
+    --high: #ff5c5c;
+    --accent: #4f9dff;
+    --font-mono: 'JetBrains Mono', 'Cascadia Code', 'SF Mono', Consolas, monospace;
+    --font-sans: -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-mark {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--clean);
+    box-shadow: 0 0 8px var(--clean);
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .brand-mark { animation: none; }
+  }
+
+  h1 {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    margin: 0;
+  }
+
+  .key-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  input, select, button {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    background: var(--panel-raised);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 4px;
+    padding: 7px 10px;
+  }
+
+  input:focus, select:focus, button:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  button {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  button:hover { background: #1c2531; }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #051018;
+  }
+  button.primary:hover { background: #6aacff; }
+
+  main {
+    padding: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 700px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .stat-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+  }
+
+  .stat-card .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .stat-card .value {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  .stat-card.clean .value { color: var(--clean); }
+  .stat-card.medium .value { color: var(--medium); }
+  .stat-card.high .value { color: var(--high); }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .toolbar .spacer { flex: 1; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  thead th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel-raised);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  tbody tr:hover { background: var(--panel-raised); }
+  tbody tr:last-child { border-bottom: none; }
+
+  tbody td {
+    padding: 10px 14px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+
+  td.target {
+    font-family: var(--font-sans);
+    max-width: 320px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .severity-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .severity-bar {
+    width: 3px;
+    height: 18px;
+    border-radius: 2px;
+  }
+  .severity-bar.CLEAN { background: var(--clean); }
+  .severity-bar.MEDIUM { background: var(--medium); }
+  .severity-bar.HIGH { background: var(--high); }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.03em;
+  }
+  .badge.CLEAN { background: rgba(61,220,132,0.15); color: var(--clean); }
+  .badge.MEDIUM { background: rgba(240,169,62,0.15); color: var(--medium); }
+  .badge.HIGH { background: rgba(255,92,92,0.15); color: var(--high); }
+
+  .detail-row td {
+    background: var(--panel-raised);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    white-space: pre-wrap;
+    padding: 14px;
+    color: var(--text-muted);
+  }
+
+  .empty-state, .error-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text-muted);
+  }
+  .error-state { color: var(--high); }
+
+  .status-line {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark" id="pulseDot"></div>
+    <h1>THREAT INTEL CONSOLE</h1>
+  </div>
+  <div class="key-row">
+    <input type="password" id="apiKeyInput" placeholder="API key" style="width:160px">
+    <button id="saveKeyBtn">Save key</button>
+  </div>
+</header>
+
+<main>
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card"><div class="label">Total submissions</div><div class="value" id="statTotal">—</div></div>
+    <div class="stat-card clean"><div class="label">Clean</div><div class="value" id="statClean">—</div></div>
+    <div class="stat-card medium"><div class="label">Medium</div><div class="value" id="statMedium">—</div></div>
+    <div class="stat-card high"><div class="label">High</div><div class="value" id="statHigh">—</div></div>
+  </div>
+
+  <div class="toolbar">
+    <select id="kindFilter">
+      <option value="">All types</option>
+      <option value="email">Email</option>
+      <option value="url">URL</option>
+      <option value="image">Image</option>
+      <option value="exe">Executable</option>
+    </select>
+    <select id="classFilter">
+      <option value="">All severities</option>
+      <option value="CLEAN">Clean</option>
+      <option value="MEDIUM">Medium</option>
+      <option value="HIGH">High</option>
+    </select>
+    <div class="spacer"></div>
+    <button class="primary" id="refreshBtn">Refresh</button>
+  </div>
+
+  <div class="status-line" id="statusLine"></div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Severity</th>
+        <th>ID</th>
+        <th>Type</th>
+        <th>Target</th>
+        <th>Score</th>
+        <th>Analyst</th>
+        <th>Submitted</th>
+      </tr>
+    </thead>
+    <tbody id="findingsBody"></tbody>
+  </table>
+</main>
+
+<script>
+const API_BASE = '';
+
+function getApiKey() {
+  return localStorage.getItem('threatIntelApiKey') || '';
+}
+
+document.getElementById('apiKeyInput').value = getApiKey();
+
+document.getElementById('saveKeyBtn').addEventListener('click', () => {
+  const val = document.getElementById('apiKeyInput').value.trim();
+  localStorage.setItem('threatIntelApiKey', val);
+  loadAll();
+});
+
+async function apiFetch(path) {
+  const res = await fetch(API_BASE + path, {
+    headers: { 'X-API-Key': getApiKey() }
+  });
+  if (res.status === 401) {
+    throw new Error('That API key was not accepted. Check it with whoever manages this deployment and try again.');
+  }
+  if (!res.ok) {
+    throw new Error(`Request failed (${res.status}). The server may be unreachable -- confirm it's running.`);
+  }
+  return res.json();
+}
+
+function fmtTime(iso) {
+  const d = new Date(iso);
+  return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+async function loadStats() {
+  try {
+    const stats = await apiFetch('/api/v1/stats');
+    document.getElementById('statTotal').textContent = stats.total ?? 0;
+    document.getElementById('statClean').textContent = stats.by_classification?.CLEAN ?? 0;
+    document.getElementById('statMedium').textContent = stats.by_classification?.MEDIUM ?? 0;
+    document.getElementById('statHigh').textContent = stats.by_classification?.HIGH ?? 0;
+  } catch (e) {
+    // Stats are secondary -- surface the same error via the findings load below.
+  }
+}
+
+async function loadFindings() {
+  const kind = document.getElementById('kindFilter').value;
+  const classification = document.getElementById('classFilter').value;
+  const params = new URLSearchParams();
+  if (kind) params.set('kind', kind);
+  if (classification) params.set('classification', classification);
+
+  const statusLine = document.getElementById('statusLine');
+  const tbody = document.getElementById('findingsBody');
+
+  try {
+    const findings = await apiFetch('/api/v1/findings?' + params.toString());
+    statusLine.textContent = `${findings.length} result${findings.length === 1 ? '' : 's'} -- updated ${new Date().toLocaleTimeString()}`;
+
+    if (findings.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No findings match these filters yet. Submit an email, URL, image, or executable through the API to see results here.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = findings.map(f => `
+      <tr data-id="${f.id}">
+        <td><div class="severity-cell"><div class="severity-bar ${f.classification}"></div><span class="badge ${f.classification}">${f.classification}</span></div></td>
+        <td>#${f.id}</td>
+        <td>${f.kind}</td>
+        <td class="target" title="${escapeHtml(f.target)}">${escapeHtml(f.target)}</td>
+        <td>${f.risk_score.toFixed(1)}</td>
+        <td>${escapeHtml(f.submitted_by || 'unknown')}</td>
+        <td>${fmtTime(f.created_at)}</td>
+      </tr>
+    `).join('');
+
+    document.querySelectorAll('#findingsBody tr[data-id]').forEach(row => {
+      row.addEventListener('click', () => toggleDetail(row, findings));
+    });
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="7" class="error-state">${escapeHtml(e.message)}</td></tr>`;
+    statusLine.textContent = '';
+  }
+}
+
+function toggleDetail(row, findings) {
+  const existing = row.nextElementSibling;
+  if (existing && existing.classList.contains('detail-row')) {
+    existing.remove();
+    return;
+  }
+  document.querySelectorAll('.detail-row').forEach(r => r.remove());
+
+  const id = parseInt(row.dataset.id, 10);
+  const finding = findings.find(f => f.id === id);
+  const detailRow = document.createElement('tr');
+  detailRow.className = 'detail-row';
+  const td = document.createElement('td');
+  td.colSpan = 7;
+  td.textContent = JSON.stringify(finding.detail, null, 2);
+  detailRow.appendChild(td);
+  row.after(detailRow);
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str ?? '';
+  return div.innerHTML;
+}
+
+function loadAll() {
+  loadStats();
+  loadFindings();
+}
+
+document.getElementById('refreshBtn').addEventListener('click', loadAll);
+document.getElementById('kindFilter').addEventListener('change', loadFindings);
+document.getElementById('classFilter').addEventListener('change', loadFindings);
+
+loadAll();
+setInterval(loadAll, 30000); // passive auto-refresh every 30s
+</script>
+
+</body>
+</html>
